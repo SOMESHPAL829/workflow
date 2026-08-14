@@ -18,34 +18,34 @@ final class Config
 
     public static function fromEnv(string $envPath): self
     {
+        $env = [];
         if (is_file($envPath)) {
-            foreach (file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+            foreach (file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
                 $line = trim($line);
                 if ($line === '' || str_starts_with($line, '#')) {
                     continue;
                 }
                 [$key, $value] = array_pad(explode('=', $line, 2), 2, '');
                 $key = trim($key);
-                $value = trim($value, " \t\"'");
-                if ($key !== '' && getenv($key) === false) {
-                    putenv("{$key}={$value}");
-                    $_ENV[$key] = $value;
+                if ($key === '') {
+                    continue;
                 }
+                $env[$key] = trim($value, " \t\"'");
             }
         }
 
-        $database = getenv('MYSQL_DATABASE') ?: '';
+        $database = $env['MYSQL_DATABASE'] ?? '';
         if ($database === '') {
             throw new \RuntimeException('MYSQL_DATABASE is required in .env');
         }
 
         return new self(
-            mysqlHost: getenv('MYSQL_HOST') ?: '127.0.0.1',
-            mysqlPort: (int) (getenv('MYSQL_PORT') ?: '3306'),
+            mysqlHost: $env['MYSQL_HOST'] ?? '127.0.0.1',
+            mysqlPort: (int) ($env['MYSQL_PORT'] ?? '3306'),
             mysqlDatabase: $database,
-            mysqlUser: getenv('MYSQL_USER') ?: 'root',
-            mysqlPassword: getenv('MYSQL_PASSWORD') !== false ? (string) getenv('MYSQL_PASSWORD') : '',
-            basePath: getenv('APP_BASE_PATH') !== false ? (string) getenv('APP_BASE_PATH') : '',
+            mysqlUser: $env['MYSQL_USER'] ?? 'root',
+            mysqlPassword: $env['MYSQL_PASSWORD'] ?? '',
+            basePath: $env['APP_BASE_PATH'] ?? '',
         );
     }
 }
