@@ -37,4 +37,14 @@ final class RouterTest extends TestCase
 
         $router->dispatch('POST', '/health');
     }
+
+    public function testDispatchesPathParameter(): void
+    {
+        $router = new Router();
+        $router->get('/wip-sub-transfers/{id}', static fn (array $params): array => $params);
+
+        $result = $router->dispatch('GET', '/wip-sub-transfers/42');
+
+        self::assertSame(['id' => '42'], $result);
+    }
 }

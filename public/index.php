@@ -10,6 +10,7 @@ use App\HealthController;
 use App\Http\JsonResponse;
 use App\Http\NotFoundException;
 use App\MysqlWipSubTransferRepository;
+use App\RequestPath;
 use App\Router;
 use App\WipSubTransferController;
 
@@ -27,9 +28,19 @@ $router->get('/wip-sub-transfers', static function () use ($database): array {
 
     return $controller->index($_GET);
 });
+$router->get('/wip-sub-transfers/{id}', static function (array $params) use ($database): array {
+    $controller = new WipSubTransferController(
+        new MysqlWipSubTransferRepository($database->pdo()),
+    );
+
+    return $controller->index(['id' => $params['id']] + $_GET);
+});
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$path = RequestPath::fromUri(
+    parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+    $config->basePath,
+);
 
 try {
     $payload = $router->dispatch($method, $path);

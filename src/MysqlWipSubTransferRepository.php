@@ -26,23 +26,22 @@ final class MysqlWipSubTransferRepository implements WipSubTransferRepository
 
     public function list(int $limit, int $offset, array $filters): array
     {
-        $where = [
-            '`sendToOracle` = 0',
-            '`get_date` >= DATE_SUB(NOW(), INTERVAL 3 DAY)',
-        ];
+        $where = [];
         $params = [];
 
         foreach ($filters as $field => $value) {
-            if (!in_array($field, self::COLUMNS, true) || $field === 'sendToOracle') {
+            if (!in_array($field, self::COLUMNS, true)) {
                 continue;
             }
             $where[] = "`{$field}` = :{$field}";
             $params[$field] = $value;
         }
 
-        $sql = 'SELECT `' . implode('`, `', self::COLUMNS) . '` FROM `wip_sub_transfer`'
-            . ' WHERE ' . implode(' AND ', $where)
-            . ' ORDER BY `id` ASC LIMIT :fetch_limit OFFSET :offset';
+        $sql = 'SELECT `' . implode('`, `', self::COLUMNS) . '` FROM `wip_sub_transfer`';
+        if ($where !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $where);
+        }
+        $sql .= ' ORDER BY `id` ASC LIMIT :fetch_limit OFFSET :offset';
 
         $statement = $this->pdo->prepare($sql);
         foreach ($params as $name => $value) {
@@ -62,29 +61,5 @@ final class MysqlWipSubTransferRepository implements WipSubTransferRepository
             'items' => $rows,
             'hasMore' => $hasMore,
         ];
-    }
-
-    public function markSent(array $ids): void
-    {
-        if ($ids === []) {
-            return;
-        }
-
-        $placeholders = [];
-        $params = [];
-        foreach (array_values($ids) as $i => $id) {
-            $key = 'id' . $i;
-            $placeholders[] = ':' . $key;
-            $params[$key] = $id;
-        }
-
-        $sql = 'UPDATE `wip_sub_transfer` SET `sendToOracle` = 1'
-            . ' WHERE `id` IN (' . implode(', ', $placeholders) . ') AND `sendToOracle` = 0';
-
-        $statement = $this->pdo->prepare($sql);
-        foreach ($params as $name => $value) {
-            $statement->bindValue(':' . $name, $value);
-        }
-        $statement->execute();
     }
 }

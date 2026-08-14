@@ -1,3 +1,3 @@
 # Active context
 
-GET `/wip-sub-transfers` with Fusion-style pagination (`items`, `hasMore`, `limit`, `offset`, `count`). Table `wip_sub_transfer` on MySQL `workflow`.
+GET `/wip-sub-transfers` paginates all `wip_sub_transfer` rows. No get_date window and no sendToOracle filter/update.

@@ -39,15 +39,6 @@ final class WipSubTransferController
 
         $page = $this->repository->list($limit, $offset, $filters);
         $items = $page['items'];
-        $ids = [];
-        foreach ($items as $row) {
-            if (isset($row['id'])) {
-                $ids[] = $row['id'];
-            }
-        }
-        if ($ids !== []) {
-            $this->repository->markSent($ids);
-        }
 
         return [
             'items' => $items,

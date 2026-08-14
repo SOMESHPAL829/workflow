@@ -12,6 +12,7 @@ final class Config
         public readonly string $mysqlDatabase,
         public readonly string $mysqlUser,
         public readonly string $mysqlPassword,
+        public readonly string $basePath,
     ) {
     }
 
@@ -44,6 +45,7 @@ final class Config
             mysqlDatabase: $database,
             mysqlUser: getenv('MYSQL_USER') ?: 'root',
             mysqlPassword: getenv('MYSQL_PASSWORD') !== false ? (string) getenv('MYSQL_PASSWORD') : '',
+            basePath: getenv('APP_BASE_PATH') !== false ? (string) getenv('APP_BASE_PATH') : '',
         );
     }
 }
